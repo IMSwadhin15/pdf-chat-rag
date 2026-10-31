@@ -7,6 +7,7 @@ import numpy as np
 MODEL = "llama3.2:1b"
 EMBED_MODEL = "nomic-embed-text"
 BATCH = 32                                          # string chunk to pass for embedding
+TOP_K = 5
 SHORT_SUMMARY_PROMPT = "Summarise the text in 3 bullet points, each under 15 words."
 LONG_SUMMARY_PROMPT = (
     "These are partial summaries of consecutive sections of one document. "
@@ -29,7 +30,7 @@ def read_pdf(doc_path):
     return text
 
 # this chunk the text
-def make_chunk(pages, chunk_size=150):
+def make_chunk(pages, chunk_size=75):
     '''
     Splits the extracted text of each page into smaller chunks of words.
 
@@ -138,7 +139,8 @@ def embed_text(texts):
 # embed each string in chunks
 def embed_chunks(chunks):
     if not chunks:
-        return "No text found in this pdf. It may be scanned document."
+        return []
+
     to_embed = []
 
     for chunk in chunks:
@@ -150,15 +152,63 @@ def embed_chunks(chunks):
 
     return embed_vec_normalised
 
+# search best suited strings for user question
+def search(question, chunks, chunk_vector, top_k=TOP_K):
+    if not chunks:
+        return []
+
+    top_k = min(top_k, len(chunks))
+
+    # Embed question and take [0] to get a 1D array of shape (768,)
+    question_vector = np.array(embed_text([question]))[0] # embed_text expects list of strings
+    length = np.linalg.norm(question_vector)
+    question_vector_normalised = question_vector/length
+
+    # cosine scores (@)
+    # (104,768)* (768,)  --> (104,) scores
+    scores = chunk_vector @ question_vector_normalised
+
+    # sort index of the scores from best to lowest and peek top k
+    top_k_score_indexes = np.argsort(scores)[::-1][:top_k]
+
+    # returning the contents of the top peeks in a dictionary
+    results = []
+    for i in top_k_score_indexes:
+        results.append(
+            {
+                "page_no" : chunks[i]['page_no'],
+                "text" : chunks[i]['text'],
+                "score" : float(scores[i])
+
+            }
+        )
+     
+    return results
+
 # this makes the later codes execute, when this file run directly and not when it imported
 if __name__ == "__main__":
     ans_list = read_pdf("big_report.pdf")
     chunks = make_chunk(ans_list)
     start = time.time()
-    vec = embed_chunks(chunks)
+    chunk_vec = embed_chunks(chunks)
     # joined_text = combine_chunks(chunks)
     # print(len(joined_text.split()))
     # print(summarise_pdf(chunks, grp_size = 5))
-    print(len(chunks), len(vec), len(vec[0]), vec.shape)
-    print(np.linalg.norm(vec[0]))
+    # print(len(chunks), len(chunk_vec), len(chunk_vec[0]), chunk_vec.shape)
+    # print(np.linalg.norm(chunk_vec[0]))
     print(f"Took {time.time() - start:.1f} seconds")
+
+    questions = [
+    "How many trees are planted?",
+    "How long did the Mill Road bridge take to rebuild?",
+    "What is the total budget?",
+    "Who won the cricket match?",
+    ]
+
+    for q in questions:
+        search_results = search(q, chunks, chunk_vec)
+
+        print(q," ")
+        print(f"Page {search_results[0]['page_no']} | Score: {search_results[0]['score']:.4f}")
+
+        print(search_results[0]['text'])

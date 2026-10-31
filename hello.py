@@ -1,3 +1,4 @@
+from app import embed_text
 import pymupdf
 import ollama
 import numpy as np
@@ -144,14 +145,14 @@ import numpy as np
 # print(vec1)
 # --------------------------------------------------------------------------------------------
 
-m = np.array([[3.0, 4.0],
-              [1.0, 0.0]])
+# m = np.array([[3.0, 4.0],
+#               [1.0, 0.0]])
 
-lengths = np.linalg.norm(m, axis=1,keepdims = True)
-print(lengths)            # length of each row
-m = m / lengths        # each row divided by its own length
+# lengths = np.linalg.norm(m, axis=1,keepdims = True)
+# print(lengths)            # length of each row
+# m = m / lengths        # each row divided by its own length
 # print(np.linalg.norm(m / lengths, axis=1))   # should be all 1s
-print(m)
+# print(m)
 
 # ---------------------------------------------------------------------------------------------
 
@@ -168,3 +169,26 @@ print(m)
 #     new_list.append(line["text"])
 
 # print(new_list)
+
+# --------------------------------------------------------------------------------------------------
+# m = np.array([[1.0, 0.0],
+#               [0.0, 1.0],
+#               [0.6, 0.8]])      # 3 chunk vectors, each already length 1
+# q = np.array([0.6, 0.8])        # the question vector
+
+# scores = m @ q
+# print(scores)                   # one score per chunk
+# order = np.argsort(scores)[::-1]
+# print(order)            
+
+# -------------------------------------------------------------------------------------------------
+# import app
+
+# list = ["saregama padhanisha"]
+# vec = np.array(embed_text(list))
+# print(len(vec))
+# print(np.linalg.norm(vec))
+
+# -------------------------------------------------------------------------------------------------------
+a = 4
+print(a," ",a)
