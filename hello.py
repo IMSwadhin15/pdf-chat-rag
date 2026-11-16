@@ -190,5 +190,13 @@ import numpy as np
 # print(np.linalg.norm(vec))
 
 # -------------------------------------------------------------------------------------------------------
-a = 4
-print(a," ",a)
+results = [
+    {"page_no": 12, "text": "The town planted 3,500 trees during the monsoon season."},
+    {"page_no": 13, "text": "Plastic bags were banned in the weekly market."},
+]
+
+parts = []
+for r in results:
+    parts.append(f"[Page {r['page_no']}] {r['text']}")
+context = "\n\n".join(parts)
+print(context)

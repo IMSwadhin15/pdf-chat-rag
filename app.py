@@ -4,7 +4,7 @@ import math
 import time
 import numpy as np
 
-MODEL = "llama3.2:1b"
+MODEL = "gemma3:4b"
 EMBED_MODEL = "nomic-embed-text"
 BATCH = 32                                          # string chunk to pass for embedding
 TOP_K = 5
@@ -185,6 +185,43 @@ def search(question, chunks, chunk_vector, top_k=TOP_K):
      
     return results
 
+# create context by merging top k strings
+def make_context(results):
+    parts = []
+    for r in results:
+        parts.append(f"[page {r['page_no']}] {r['text']}")
+    context = "\n\n".join(parts)
+    return context
+
+# prompt for the answering system
+def make_answer_prompt(question, context):
+    prompt=f"""Task: Give ans to the given question from the given contexts only
+
+Rules:
+1. Use only given context
+2. If answer isn't in the context, say exactly "Not found in the document"
+3. Keep answer short
+    
+context:
+{context}
+
+question: {question}
+
+Answer:
+    """
+    return prompt
+
+# The AI pdf chat system
+def answer_system(question, chunks, chunk_vectors):
+    search_list = search(question, chunks, chunk_vectors)
+    context = make_context(search_list)
+    prompt = make_answer_prompt(question, context)
+    answer = ask_llm(prompt)
+
+    pages = sorted({r["page_no"] for r in search_list})
+
+    return {"answer": answer, "sources" : pages}
+
 # this makes the later codes execute, when this file run directly and not when it imported
 if __name__ == "__main__":
     ans_list = read_pdf("big_report.pdf")
@@ -198,17 +235,15 @@ if __name__ == "__main__":
     # print(np.linalg.norm(chunk_vec[0]))
     print(f"Took {time.time() - start:.1f} seconds")
 
-    questions = [
-    "How many trees are planted?",
-    "How long did the Mill Road bridge take to rebuild?",
-    "What is the total budget?",
-    "Who won the cricket match?",
-    ]
+    question = "How many trees are planted?"
+    # question = "Who won the cricket match?"
 
-    for q in questions:
-        search_results = search(q, chunks, chunk_vec)
+    # for q in questions:
+    #     search_results = search(q, chunks, chunk_vec)
 
-        print(q," ")
-        print(f"Page {search_results[0]['page_no']} | Score: {search_results[0]['score']:.4f}")
+    #     print(q," ")
+    #     print(f"Page {search_results[0]['page_no']} | Score: {search_results[0]['score']:.4f}")
 
-        print(search_results[0]['text'])
+    #     print(search_results[0]['text'])
+
+    print(answer_system(question, chunks, chunk_vec))
