@@ -199,9 +199,10 @@ def make_answer_prompt(question, context):
 
 Rules:
 1. Use only given context
-2. If answer isn't in the context, say exactly "Not found in the document"
-3. Keep answer short
-    
+2. Cite the page like [Page 12]
+3. If answer isn't in the context, say exactly "Not found in the document"
+4. Keep answer short
+
 context:
 {context}
 

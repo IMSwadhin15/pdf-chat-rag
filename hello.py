@@ -190,13 +190,39 @@ import numpy as np
 # print(np.linalg.norm(vec))
 
 # -------------------------------------------------------------------------------------------------------
-results = [
-    {"page_no": 12, "text": "The town planted 3,500 trees during the monsoon season."},
-    {"page_no": 13, "text": "Plastic bags were banned in the weekly market."},
-]
+# results = [
+#     {"page_no": 12, "text": "The town planted 3,500 trees during the monsoon season."},
+#     {"page_no": 13, "text": "Plastic bags were banned in the weekly market."},
+# ]
 
-parts = []
-for r in results:
-    parts.append(f"[Page {r['page_no']}] {r['text']}")
-context = "\n\n".join(parts)
-print(context)
+# parts = []
+# for r in results:
+#     parts.append(f"[Page {r['page_no']}] {r['text']}")
+# context = "\n\n".join(parts)
+# print(context)
+#-----------------------------------------------------------------------------------------------------------
+import gradio as gr
+
+# def add_one(count):
+#     return count + 1, f"Clicked {count + 1} times"
+
+# with gr.Blocks() as demo:
+#     state = gr.State(0)
+#     msg = gr.Textbox(label="Message")
+#     btn = gr.Button("Click me")
+#     btn.click(add_one, inputs=state, outputs=[state, msg])
+
+# demo.launch()
+
+def load_pdf(file_path):
+    if not file_path:
+        return "no file"
+    return file_path
+
+with gr.Blocks() as demo:
+    path = gr.File(label="file path", file_types=[".pdf"])
+    out = gr.Textbox(label="message")
+    btn = gr.Button("click me")
+    btn.click(load_pdf, inputs=path, outputs=out)
+
+demo.launch()
