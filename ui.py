@@ -1,4 +1,4 @@
-from app import read_pdf, make_chunk, embed_chunks, answer_system
+from app import read_pdf, make_chunk, embed_chunks, answer_system, summarise_pdf
 import gradio as gr
 
 def load_file(file_path):
@@ -25,7 +25,7 @@ def load_file(file_path):
 def ask(question, state):
     # if state is empty
     if not state:
-        return "Please upload a PDF first and process it", ""
+        return "Please upload a PDF and process it", ""
 
     # if only spaces
     question = question.strip() if question else ""
@@ -42,6 +42,12 @@ def ask(question, state):
 
     return result["answer"], f"Pages: {pages}"
 
+def summariser(state):
+    if not state:
+        return "Please upload a PDF and process it"
+
+    return summarise_pdf(state["chunks"], grp_size = 10)
+
 with gr.Blocks() as demo:
     # to take pdf
     state = gr.State(None)                                        # hidden memory to store chunks and vectors
@@ -51,11 +57,17 @@ with gr.Blocks() as demo:
     btn.click(load_file, inputs=file, outputs=[status_msg, state]) # when button clicked, run load_file and update status + state
 
     # to ask question
-    question = gr.Textbox(label="question")
+    question = gr.Textbox(label="Question")
     answer_box = gr.Textbox(label="Answer", interactive=False)
     source_box = gr.Textbox(label="Sources", interactive=False)
     ask_btn = gr.Button("Ask")
     ask_btn.click(ask, inputs=[question, state], outputs=[answer_box, source_box])
+
+    # add summeriser
+    summary = gr.Textbox(label="Summary", lines=8, interactive=False)
+    summary_btn = gr.Button("Summaraise")
+    summary_btn.click(summariser, inputs=[state], outputs=summary)
+
 
 if __name__ == "__main__":
     demo.launch()
