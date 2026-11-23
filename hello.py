@@ -214,15 +214,19 @@ import gradio as gr
 
 # demo.launch()
 
-def load_pdf(file_path):
-    if not file_path:
-        return "no file"
-    return file_path
+# def load_pdf(file_path):
+#     if not file_path:
+#         return "no file"
+#     return file_path
 
-with gr.Blocks() as demo:
-    path = gr.File(label="file path", file_types=[".pdf"])
-    out = gr.Textbox(label="message")
-    btn = gr.Button("click me")
-    btn.click(load_pdf, inputs=path, outputs=out)
+# with gr.Blocks() as demo:
+#     path = gr.File(label="file path", file_types=[".pdf"])
+#     out = gr.Textbox(label="message")
+#     btn = gr.Button("click me")
+#     btn.click(load_pdf, inputs=path, outputs=out)
 
-demo.launch()
+# demo.launch()
+
+# ---------------------------------------------------------------------------------------------------------------
+question = " hello_world ."
+print(len(question.strip()))
