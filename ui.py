@@ -65,7 +65,7 @@ with gr.Blocks() as demo:
 
     # add summeriser
     summary = gr.Textbox(label="Summary", lines=8, interactive=False)
-    summary_btn = gr.Button("Summaraise")
+    summary_btn = gr.Button("Summerise")
     summary_btn.click(summariser, inputs=[state], outputs=summary)
 
 
